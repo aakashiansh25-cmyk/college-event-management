@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('My Events')}"></head>
+<body>
+<nav th:replace="~{layout/base :: navbar}"></nav>
+<main class="container py-4">
+    <div th:replace="~{layout/base :: flash}"></div>
+    <h1 class="h3 fw-bold mb-4">My Events</h1>
+
+    <ul class="nav nav-tabs mb-4" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#upcoming" type="button">
+                Upcoming <span class="badge text-bg-light" th:text="${#lists.size(upcoming)}">0</span>
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#past" type="button">
+                Past <span class="badge text-bg-light" th:text="${#lists.size(past)}">0</span>
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+        <!-- Upcoming -->
+        <div class="tab-pane fade show active" id="upcoming">
+            <div class="d-flex flex-column gap-3" th:unless="${#lists.isEmpty(upcoming)}">
+                <a th:each="r : ${upcoming}" th:with="e=${r.event}"
+                   th:href="@{/events/{id}(id=${e.id})}"
+                   class="card-soft p-3 d-flex flex-wrap align-items-center gap-3 text-decoration-none text-reset">
+                    <div class="text-center px-3 border-end">
+                        <div class="small text-muted text-uppercase" th:text="${#temporals.format(e.startDateTime, 'MMM')}">NOV</div>
+                        <div class="h3 fw-bold mb-0" th:text="${#temporals.format(e.startDateTime, 'd')}">5</div>
+                    </div>
+                    <div class="flex-grow-1">
+                        <div class="fw-semibold" th:text="${e.title}">Title</div>
+                        <div class="small text-muted">
+                            <i class="bi bi-clock me-1"></i><span th:text="${#temporals.format(e.startDateTime, 'EEE, h:mm a')}"></span>
+                            <span class="mx-1">·</span>
+                            <i class="bi bi-geo-alt me-1"></i><span th:text="${e.venue}"></span>
+                        </div>
+                    </div>
+                    <span class="chip" th:classappend="${e.category.cssClass}" th:text="${e.category.label}"></span>
+                    <span class="badge rounded-pill" th:classappend="${e.status.badgeClass}" th:text="${e.status.label}"></span>
+                </a>
+            </div>
+            <div class="card-soft empty-state" th:if="${#lists.isEmpty(upcoming)}">
+                <i class="bi bi-calendar-plus"></i>
+                <h2 class="h5 mt-3 text-dark">No upcoming events</h2>
+                <p>Find something interesting and register.</p>
+                <a th:href="@{/events}" class="btn btn-primary">Browse events</a>
+            </div>
+        </div>
+
+        <!-- Past -->
+        <div class="tab-pane fade" id="past">
+            <div class="d-flex flex-column gap-3" th:unless="${#lists.isEmpty(past)}">
+                <a th:each="r : ${past}" th:with="e=${r.event}"
+                   th:href="@{/events/{id}(id=${e.id})}"
+                   class="card-soft p-3 d-flex flex-wrap align-items-center gap-3 text-decoration-none text-reset">
+                    <div class="text-center px-3 border-end">
+                        <div class="small text-muted text-uppercase" th:text="${#temporals.format(e.startDateTime, 'MMM')}">OCT</div>
+                        <div class="h3 fw-bold mb-0" th:text="${#temporals.format(e.startDateTime, 'd')}">5</div>
+                    </div>
+                    <div class="flex-grow-1">
+                        <div class="fw-semibold" th:text="${e.title}">Title</div>
+                        <div class="small text-muted" th:text="${e.venue}">venue</div>
+                    </div>
+                    <span th:if="${e.cancelled}" class="badge rounded-pill text-bg-danger">Cancelled</span>
+                    <span th:if="${!e.cancelled and r.attended}" class="badge rounded-pill text-bg-success">
+                        <i class="bi bi-check2"></i> Attended
+                    </span>
+                    <span th:if="${!e.cancelled and !r.attended}" class="badge rounded-pill text-bg-secondary">Not marked present</span>
+                </a>
+            </div>
+            <div class="card-soft empty-state" th:if="${#lists.isEmpty(past)}">
+                <i class="bi bi-hourglass"></i>
+                <h2 class="h5 mt-3 text-dark">No past events yet</h2>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

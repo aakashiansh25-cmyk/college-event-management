@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head(${eventId == null ? 'New event' : 'Edit event'})}"></head>
+<body>
+<nav th:replace="~{layout/base :: navbar}"></nav>
+<main class="container py-4">
+    <div th:replace="~{layout/base :: flash}"></div>
+    <a th:href="@{/admin/events}" class="text-decoration-none small"><i class="bi bi-arrow-left"></i> Manage events</a>
+    <h1 class="h3 fw-bold mt-2 mb-4" th:text="${eventId == null ? 'Create event' : 'Edit event'}">Create event</h1>
+
+    <form th:action="${eventId == null} ? @{/admin/events/new} : @{/admin/events/{id}/edit(id=${eventId})}"
+          th:object="${form}" method="post" enctype="multipart/form-data" novalidate>
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card-soft p-4">
+                    <div class="mb-3">
+                        <label class="form-label" for="title">Title</label>
+                        <input class="form-control" th:field="*{title}" th:errorclass="is-invalid" maxlength="150">
+                        <div class="invalid-feedback" th:errors="*{title}"></div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="category">Category</label>
+                            <select class="form-select" th:field="*{category}" th:errorclass="is-invalid">
+                                <option value="">Select…</option>
+                                <option th:each="c : ${categories}" th:value="${c}" th:text="${c.label}"></option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{category}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="venue">Venue</label>
+                            <input class="form-control" th:field="*{venue}" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{venue}"></div>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="startDateTime">Starts</label>
+                            <input class="form-control" type="datetime-local" th:field="*{startDateTime}" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{startDateTime}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="endDateTime">Ends</label>
+                            <input class="form-control" type="datetime-local" th:field="*{endDateTime}" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{endDateTime}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="registrationDeadline">Registration deadline</label>
+                            <input class="form-control" type="datetime-local" th:field="*{registrationDeadline}" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{registrationDeadline}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="capacity">Capacity</label>
+                            <input class="form-control" type="number" min="1" th:field="*{capacity}" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{capacity}"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label" for="description">Description</label>
+                        <textarea class="form-control" rows="6" th:field="*{description}" th:errorclass="is-invalid"></textarea>
+                        <div class="invalid-feedback" th:errors="*{description}"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card-soft p-4">
+                    <label class="form-label" for="poster">Poster <span class="text-muted small">(JPG/PNG, max 2 MB)</span></label>
+                    <img id="posterPreview" class="poster mb-3 rounded" alt="Poster preview"
+                         th:src="${posterPath != null} ? @{${posterPath}} : ''"
+                         th:style="${posterPath == null} ? 'display:none'">
+                    <input class="form-control" type="file" id="poster" name="poster" accept="image/png,image/jpeg"
+                           th:classappend="${posterError != null} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:text="${posterError}"></div>
+                    <div class="form-text" th:if="${eventId != null}">Leave empty to keep the current poster.</div>
+                </div>
+                <div class="d-grid gap-2 mt-3">
+                    <button class="btn btn-primary btn-lg" type="submit" th:text="${eventId == null ? 'Create event' : 'Save changes'}">Save</button>
+                    <a class="btn btn-light" th:href="@{/admin/events}">Cancel</a>
+                </div>
+            </div>
+        </div>
+    </form>
+</main>
+<footer th:replace="~{layout/base :: footer}"></footer>
+<script>
+    // Poster preview before upload
+    document.getElementById('poster').addEventListener('change', function (e) {
+        const file = e.target.files[0];
+        const img = document.getElementById('posterPreview');
+        if (!file) return;
+        img.src = URL.createObjectURL(file);
+        img.style.display = 'block';
+    });
+</script>
+</body>
+</html>

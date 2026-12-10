@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Events')}"></head>
+<body>
+<nav th:replace="~{layout/base :: navbar}"></nav>
+<main class="container py-4">
+    <div th:replace="~{layout/base :: flash}"></div>
+
+    <!-- Hero + search -->
+    <section class="hero mb-4">
+        <h1 class="fw-bold mb-1">What's happening on campus</h1>
+        <p class="mb-4 opacity-75">Fests, workshops, seminars and sports — all in one place.</p>
+        <form th:action="@{/events}" method="get" class="row g-2">
+            <input type="hidden" name="category" th:value="${selectedCategory}">
+            <input type="hidden" name="status" th:value="${status}">
+            <div class="col-12 col-md-9">
+                <input class="form-control" type="search" name="q" th:value="${q}" placeholder="Search events by title…">
+            </div>
+            <div class="col-12 col-md-3 d-grid">
+                <button class="btn btn-light fw-semibold" type="submit"><i class="bi bi-search me-1"></i> Search</button>
+            </div>
+        </form>
+    </section>
+
+    <!-- Filters -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div class="d-flex flex-wrap gap-2">
+            <a class="filter-chip" th:classappend="${selectedCategory == null} ? 'active'"
+               th:href="@{/events(q=${q}, status=${status})}">All</a>
+            <a th:each="c : ${categories}" class="filter-chip"
+               th:classappend="${selectedCategory == c} ? 'active'"
+               th:href="@{/events(category=${c.name()}, q=${q}, status=${status})}"
+               th:text="${c.label}">Category</a>
+        </div>
+        <div class="btn-group btn-group-sm" role="group">
+            <a class="btn" th:classappend="${status == 'upcoming'} ? 'btn-primary' : 'btn-outline-primary'"
+               th:href="@{/events(category=${selectedCategory}, q=${q}, status='upcoming')}">Upcoming</a>
+            <a class="btn" th:classappend="${status == 'completed'} ? 'btn-primary' : 'btn-outline-primary'"
+               th:href="@{/events(category=${selectedCategory}, q=${q}, status='completed')}">Completed</a>
+            <a class="btn" th:classappend="${status == 'all'} ? 'btn-primary' : 'btn-outline-primary'"
+               th:href="@{/events(category=${selectedCategory}, q=${q}, status='all')}">All</a>
+        </div>
+    </div>
+
+    <!-- Grid: 3 cols desktop, 2 tablet, 1 mobile -->
+    <div class="row g-4" th:unless="${#lists.isEmpty(events)}">
+        <div class="col-12 col-md-6 col-lg-4" th:each="v : ${events}" th:with="e=${v.event}">
+            <a class="card-soft event-card" th:href="@{/events/{id}(id=${e.id})}"
+               th:classappend="${e.cancelled} ? 'cancelled-dim'">
+                <img th:if="${e.posterPath}" class="poster" th:src="@{${e.posterPath}}" alt="Event poster">
+                <div th:unless="${e.posterPath}" class="poster"><i class="bi" th:classappend="${e.category.icon}"></i></div>
+                <div class="p-3 d-flex flex-column flex-grow-1">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="chip" th:classappend="${e.category.cssClass}" th:text="${e.category.label}">Technical</span>
+                        <span class="badge rounded-pill" th:classappend="${e.status.badgeClass}"
+                              th:if="${e.status.name() != 'UPCOMING'}" th:text="${e.status.label}">Cancelled</span>
+                    </div>
+                    <h2 class="h5 fw-semibold mb-2" th:text="${e.title}">Title</h2>
+                    <div class="text-muted small mb-1">
+                        <i class="bi bi-clock me-1"></i>
+                        <span th:text="${#temporals.format(e.startDateTime, 'EEE, d MMM yyyy · h:mm a')}">date</span>
+                    </div>
+                    <div class="text-muted small mb-3">
+                        <i class="bi bi-geo-alt me-1"></i><span th:text="${e.venue}">venue</span>
+                    </div>
+                    <div class="mt-auto small fw-semibold"
+                         th:classappend="${v.seatsLeft == 0} ? 'text-danger' : 'text-success'">
+                        <i class="bi bi-people me-1"></i>
+                        <span th:if="${v.seatsLeft > 0}" th:text="${v.seatsLeft} + ' seats left'">12 seats left</span>
+                        <span th:if="${v.seatsLeft == 0}">Full</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Empty state -->
+    <div class="card-soft empty-state" th:if="${#lists.isEmpty(events)}">
+        <i class="bi bi-calendar-x"></i>
+        <h2 class="h5 mt-3 text-dark">No events found</h2>
+        <p class="mb-0">Try a different filter or check back soon.</p>
+    </div>
+</main>
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

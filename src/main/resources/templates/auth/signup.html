@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Sign up')}"></head>
+<body>
+<main class="container auth-wrapper py-4">
+    <div class="row justify-content-center w-100 mx-0">
+        <div class="col-12 col-lg-8">
+            <div class="text-center mb-4">
+                <i class="bi bi-person-plus text-primary" style="font-size:2.5rem"></i>
+                <h1 class="h3 fw-bold mt-2">Create your account</h1>
+                <p class="text-muted">Sign up with your college details to start registering for events</p>
+            </div>
+
+            <div class="card-soft p-4 p-md-5">
+                <form th:action="@{/signup}" th:object="${form}" method="post" novalidate>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="name">Full name</label>
+                            <input class="form-control" th:field="*{name}" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{name}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="email">College email</label>
+                            <input class="form-control" type="email" th:field="*{email}" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{email}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="rollNumber">Roll number</label>
+                            <input class="form-control" th:field="*{rollNumber}" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{rollNumber}"></div>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <label class="form-label" for="department">Department</label>
+                            <select class="form-select" th:field="*{department}" th:errorclass="is-invalid">
+                                <option value="">Select…</option>
+                                <option th:each="d : ${departments}" th:value="${d}" th:text="${d}"></option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{department}"></div>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <label class="form-label" for="year">Year</label>
+                            <select class="form-select" th:field="*{year}" th:errorclass="is-invalid">
+                                <option value="">Select…</option>
+                                <option th:each="y : ${#numbers.sequence(1, 4)}" th:value="${y}" th:text="${y}"></option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{year}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="password">Password</label>
+                            <input class="form-control" type="password" th:field="*{password}" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{password}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="confirmPassword">Confirm password</label>
+                            <input class="form-control" type="password" th:field="*{confirmPassword}" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{confirmPassword}"></div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary w-100 py-2 mt-4" type="submit">Create account</button>
+                </form>
+            </div>
+
+            <p class="text-center mt-4 text-muted">
+                Already have an account? <a th:href="@{/login}" class="fw-semibold">Log in</a>
+            </p>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Profile')}"></head>
+<body>
+<nav th:replace="~{layout/base :: navbar}"></nav>
+<main class="container py-4">
+    <div th:replace="~{layout/base :: flash}"></div>
+    <h1 class="h3 fw-bold mb-4">My profile</h1>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card-soft p-4">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <span class="avatar" style="width:56px;height:56px;font-size:1.4rem"
+                          th:text="${#strings.substring(currentUser.name, 0, 1)}">A</span>
+                    <div>
+                        <div class="fw-semibold" th:text="${currentUser.email}">email</div>
+                        <div class="text-muted small">
+                            <span th:text="${currentUser.role}">STUDENT</span>
+                            <span th:if="${currentUser.rollNumber}"> · Roll no. <span th:text="${currentUser.rollNumber}"></span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <form th:action="@{/profile}" th:object="${profileForm}" method="post" novalidate>
+                    <div class="mb-3">
+                        <label class="form-label" for="name">Name</label>
+                        <input class="form-control" th:field="*{name}" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{name}"></div>
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-6">
+                            <label class="form-label" for="department">Department</label>
+                            <select class="form-select" th:field="*{department}">
+                                <option value="">—</option>
+                                <option th:each="d : ${departments}" th:value="${d}" th:text="${d}"></option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label" for="year">Year</label>
+                            <select class="form-select" th:field="*{year}" th:errorclass="is-invalid">
+                                <option value="">—</option>
+                                <option th:each="y : ${#numbers.sequence(1, 4)}" th:value="${y}" th:text="${y}"></option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{year}"></div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" type="submit">Save changes</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card-soft p-4">
+                <h2 class="h5 fw-semibold mb-3">Change password</h2>
+                <form th:action="@{/profile/password}" th:object="${passwordForm}" method="post" novalidate>
+                    <div class="mb-3">
+                        <label class="form-label" for="currentPassword">Current password</label>
+                        <input class="form-control" type="password" th:field="*{currentPassword}" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{currentPassword}"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="newPassword">New password</label>
+                        <input class="form-control" type="password" th:field="*{newPassword}" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{newPassword}"></div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label" for="confirmPassword">Confirm new password</label>
+                        <input class="form-control" type="password" th:field="*{confirmPassword}" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{confirmPassword}"></div>
+                    </div>
+                    <button class="btn btn-outline-primary" type="submit">Update password</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

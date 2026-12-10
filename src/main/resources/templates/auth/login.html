@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Log in')}"></head>
+<body>
+<main class="container auth-wrapper">
+    <div class="row justify-content-center w-100 mx-0">
+        <div class="col-12 col-sm-10 col-md-7 col-lg-5">
+            <div class="text-center mb-4">
+                <i class="bi bi-calendar-event text-primary" style="font-size:2.5rem"></i>
+                <h1 class="h3 fw-bold mt-2">Welcome back</h1>
+                <p class="text-muted">Log in to see what's happening on campus</p>
+            </div>
+
+            <div class="card-soft p-4 p-md-5">
+                <div th:replace="~{layout/base :: flash}"></div>
+                <div th:if="${param.error}" class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle me-2"></i>Wrong email or password.
+                </div>
+                <div th:if="${param.logout}" class="alert alert-success">
+                    <i class="bi bi-check-circle me-2"></i>You've been logged out.
+                </div>
+
+                <form th:action="@{/login}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label" for="email">Email</label>
+                        <input class="form-control" type="email" id="email" name="email" required autofocus
+                               placeholder="you@college.edu">
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label" for="password">Password</label>
+                        <input class="form-control" type="password" id="password" name="password" required>
+                    </div>
+                    <button class="btn btn-primary w-100 py-2" type="submit">Log in</button>
+                </form>
+            </div>
+
+            <p class="text-center mt-4 text-muted">
+                New here? <a th:href="@{/signup}" class="fw-semibold">Create a student account</a>
+            </p>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

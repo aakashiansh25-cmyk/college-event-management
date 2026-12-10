@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout/base :: head(${view.event.title})}"></head>
+<body>
+<nav th:replace="~{layout/base :: navbar}"></nav>
+<main class="container py-4" th:with="e=${view.event}">
+    <div th:replace="~{layout/base :: flash}"></div>
+
+    <a th:href="@{/events}" class="text-decoration-none small"><i class="bi bi-arrow-left"></i> All events</a>
+
+    <div class="mt-3 mb-4">
+        <img th:if="${e.posterPath}" class="poster poster-lg" th:src="@{${e.posterPath}}" alt="Event poster">
+        <div th:unless="${e.posterPath}" class="poster poster-lg"><i class="bi" th:classappend="${e.category.icon}"></i></div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Main info -->
+        <div class="col-lg-8">
+            <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+                <span class="chip" th:classappend="${e.category.cssClass}" th:text="${e.category.label}">Technical</span>
+                <span class="badge rounded-pill" th:classappend="${e.status.badgeClass}" th:text="${e.status.label}">Upcoming</span>
+            </div>
+            <h1 class="fw-bold mb-3" th:text="${e.title}">Event title</h1>
+            <div class="card-soft p-4">
+                <h2 class="h6 text-uppercase text-muted fw-semibold mb-3">About this event</h2>
+                <p style="white-space: pre-line" class="mb-0"
+                   th:text="${#strings.isEmpty(e.description) ? 'No description provided.' : e.description}">Description</p>
+            </div>
+        </div>
+
+        <!-- Side panel -->
+        <div class="col-lg-4">
+            <div class="card-soft p-4">
+                <div class="mb-3">
+                    <div class="text-muted small">When</div>
+                    <div class="fw-semibold" th:text="${#temporals.format(e.startDateTime, 'EEEE, d MMM yyyy')}">date</div>
+                    <div th:text="${#temporals.format(e.startDateTime, 'h:mm a')} + ' – ' + ${#temporals.format(e.endDateTime, 'h:mm a, d MMM')}">time</div>
+                </div>
+                <div class="mb-3">
+                    <div class="text-muted small">Where</div>
+                    <div class="fw-semibold" th:text="${e.venue}">venue</div>
+                </div>
+                <div class="mb-3">
+                    <div class="text-muted small">Registration closes</div>
+                    <div th:text="${#temporals.format(e.registrationDeadline, 'd MMM yyyy, h:mm a')}">deadline</div>
+                </div>
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="text-muted">Seats</span>
+                        <span><strong th:text="${view.seatsLeft}">10</strong> of <span th:text="${e.capacity}">50</span> left</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar" th:style="'width:' + ${view.fillPercent} + '%'"></div>
+                    </div>
+                </div>
+
+                <!-- Student actions -->
+                <div sec:authorize="hasRole('STUDENT')" class="d-grid gap-2">
+                    <th:block th:if="${e.cancelled}">
+                        <button class="btn btn-secondary" disabled>Event cancelled</button>
+                    </th:block>
+                    <th:block th:unless="${e.cancelled}">
+                        <th:block th:if="${myRegistration != null}">
+                            <div class="alert alert-success py-2 mb-1 text-center">
+                                <i class="bi bi-check-circle-fill me-1"></i> Registered ✓
+                            </div>
+                            <form th:unless="${e.started}" th:action="@{/events/{id}/cancel(id=${e.id})}" method="post" class="d-grid"
+                                  onsubmit="return confirm('Cancel your registration?');">
+                                <button class="btn btn-outline-danger" type="submit">Cancel registration</button>
+                            </form>
+                        </th:block>
+                        <th:block th:if="${myRegistration == null}">
+                            <button th:if="${e.started}" class="btn btn-secondary" disabled>
+                                <span th:text="${e.ended} ? 'Event completed' : 'Event in progress'">Event completed</span>
+                            </button>
+                            <button th:if="${!e.started and e.deadlinePassed}" class="btn btn-secondary" disabled>Registration Closed</button>
+                            <button th:if="${!e.started and !e.deadlinePassed and view.seatsLeft == 0}" class="btn btn-secondary" disabled>Event full</button>
+                            <form th:if="${!e.started and !e.deadlinePassed and view.seatsLeft > 0}"
+                                  th:action="@{/events/{id}/register(id=${e.id})}" method="post" class="d-grid">
+                                <button class="btn btn-primary btn-lg" type="submit">Register</button>
+                            </form>
+                        </th:block>
+                    </th:block>
+                </div>
+
+                <!-- Admin shortcuts -->
+                <div sec:authorize="hasRole('ADMIN')" class="d-grid gap-2">
+                    <a class="btn btn-primary" th:href="@{/admin/events/{id}/registrations(id=${e.id})}">
+                        <i class="bi bi-people me-1"></i> View registrations
+                    </a>
+                    <a class="btn btn-outline-primary" th:href="@{/admin/events/{id}/edit(id=${e.id})}">
+                        <i class="bi bi-pencil me-1"></i> Edit event
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>
